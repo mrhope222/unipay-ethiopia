@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniPay Ethiopia - Open Payments Dashboard</title>
+  <style>
+    :root { --primary: #0f766e; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #cbd5e1; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .badge-gnap { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; }
+    .lang-bar { display: flex; gap: 6px; }
+    .lang-btn { border: 1px solid var(--primary); background: white; color: var(--primary); padding: 6px 12px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .lang-btn.active { background: var(--primary); color: white; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); padding: 20px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    h1 { color: var(--primary); margin: 0; font-size: 1.4rem; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: #0f172a; }
+    .subtitle { color: #64748b; font-size: 0.88rem; margin: 4px 0 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem; }
+    input, select { width: 100%; padding: 10px 12px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 10px; box-sizing: border-box; font-size: 0.95rem; }
+    .row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .row input { margin-bottom: 0; flex: 1; }
+    .voice-btn { background: #e2e8f0; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+    .pay-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 13px; border-radius: 10px; font-size: 0.98rem; font-weight: 700; cursor: pointer; }
+    .pay-btn:hover { background: #115e59; }
+    .receipt { margin-top: 14px; padding: 14px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 12px; display: none; }
+    .qr-box { text-align: center; padding: 14px; border: 1px dashed #94a3b8; border-radius: 12px; background: #f8fafc; margin-bottom: 16px; }
+    .qr-box img { width: 135px; height: 135px; border-radius: 8px; background: white; padding: 6px; border: 1px solid #e2e8f0; }
+    .qr-caption { font-size: 0.82rem; color: #475569; margin: 8px 0 0; font-family: monospace; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; }
+    th { color: #64748b; font-weight: 600; }
+    .status-pill { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 10px; font-weight: 600; font-size: 0.75rem; }
+    .support-bar { margin-top: 14px; padding: 10px 12px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; font-size: 0.83rem; display: flex; justify-content: space-between; align-items: center; }
+    .support-btn { background: #0f766e; color: white; border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+<div class="container"><div class="topbar">
+    <div class="brand">
+      <h1 id="title">UniPay Ethiopia</h1>
+      <span class="badge">Interledger / Open Payments</span>
+      <span class="badge-gnap" id="gnap-badge">🔒 GNAP Safe-Pay Active</span>
+    </div>
+    <div class="lang-bar">
+      <button type="button" class="lang-btn active" data-lang="en">English</button>
+      <button type="button" class="lang-btn" data-lang="am">አማርኛ</button>
+      <button type="button" class="lang-btn" data-lang="om">Afaan Oromoo</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2 id="form-heading">Instant Campus & Community Checkout</h2>
+      <p class="subtitle" id="subtitle">Zero-noise, cross-wallet payments for students, cafés & farmers</p>
+
+      <label id="lbl-role" for="role">User Role</label>
+      <select id="role">
+        <option value="student" id="opt-student">Student</option>
+        <option value="merchant" id="opt-merchant">Campus Merchant / Café</option>
+        <option value="farmer" id="opt-farmer">Farmer / Community Member</option>
+      </select>
+
+      <label id="lbl-wallet" for="pointer">Recipient Payment Pointer</label>
+      <input type="text" id="pointer" value="$ilp.unipay.et/jimma-cafe-01">
+
+      <label id="lbl-amount" for="amount">Amount (ETB)</label>
+      <div class="row">
+        <input type="number" id="amount" placeholder="150" value="150">
+        <button type="button" class="voice-btn" id="voice-btn">🎤 Voice</button>
+      </div>
+
+      <button type="button" class="pay-btn" id="btn-pay">Send Open Payment</button>
+
+      <div class="receipt" id="receipt">
+        <strong id="rec-status">✅ Payment Verified via Interledger!</strong>
+        <p id="rec-details" style="margin: 6px 0 0; font-size: 0.88rem;"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="qr-heading">Merchant Scan-to-Pay QR</h2>
+      <div class="qr-box">
+        <img id="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=%24ilp.unipay.et%2Fjimma-cafe-01" alt="Merchant Payment Pointer QR">
+        <p class="qr-caption" id="qr-label">$ilp.unipay.et/jimma-cafe-01</p>
+      </div>
+
+      <h2 id="tx-heading">Live Interledger Transaction Log</h2>
+      <table>
+        <thead>
+          <tr>
+            <th id="th-role">Role</th>
+            <th id="th-to">Pointer</th>
+            <th id="th-amt">ETB</th>
+            <th id="th-st">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tx-body">
+          <tr>
+            <td>Student</td>
+            <td>$ilp.unipay.et/jimma-cafe-01</td>
+            <td>85</td>
+            <td><span class="status-pill">Settled</span></td>
+          </tr>
+          <tr>
+            <td>Farmer</td>
+            <td>$ilp.unipay.et/coop-market</td>
+            <td>420</td>
+            <td><span class="status-pill">Settled</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="support-bar">
+        <span id="support-text">Need help with GNAP consent or wallet link?</span>
+        <button type="button" class="support-btn" id="support-btn">Live Help</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
